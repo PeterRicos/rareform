@@ -288,12 +288,12 @@ ok('F4  nothing in the page even names a cart, a checkout or a buy-now path',
   !/add[\s-]*to[\s-]*cart|>\s*(checkout|buy now)/i.test(html)
     && !/add[\s-]*to[\s-]*cart|>\s*(checkout|buy now)/i.test(app),
   ((html + app).match(/[^>\n]{0,40}add[\s-]*to[\s-]*cart[^<\n]{0,40}/gi) || []).join(' | '));
-ok('F5  the page says to ask about a pair by message before the price is confirmed',
-  /no cart,? no checkout/i.test(html) && /call or text/i.test(html)
-    && /we will confirm the price/.test(app),
-  'no-cart: ' + /no cart,? no checkout/i.test(html)
-    + '  claim: ' + /call or text/i.test(html)
-    + '  price: ' + /we will confirm the price/.test(app));
+// The announcement and ordering section explain the process once. The listing
+// itself offers the price inquiry directly, without another paragraph.
+ok('F5  the page explains direct ordering and the listing offers a price request',
+  /NO CART — CALL OR TEXT/i.test(html) && /Text us for friends &amp; family pricing/.test(html)
+    && /id="orderText" href="sms:[^>]+>Text for price &amp; availability/.test(app)
+    && /Price and availability for /.test(app));
 // ...and the bar that says it names the shop's number, filled from the constant at
 // boot so the markup a crawler fetches still names no number outside the noscript
 // fallback (test-privacy.js P1/P7/P8; the fallback itself is the 2026-10-24 exception).

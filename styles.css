@@ -516,15 +516,9 @@ html.announce-dismissed .announce { display: none; }
   font-size: 14px;
   line-height: 1.3;
   margin: 5px 0 3px;
-  /* Two lines are reserved so cards line up — but not under 44px: the title is a link
-     to the pair's page and the second way into it a thumb reaches for, so it is a thumb
-     target, not a line of text that happens to be clickable. */
+  /* Let long names grow with the card. The bottom action stays aligned via margin-top: auto. */
   min-height: 44px;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  overflow: hidden;
+  display: block;
   overflow-wrap: anywhere;
   cursor: pointer;
   padding: 5px 0;
@@ -861,16 +855,6 @@ html.announce-dismissed .announce { display: none; }
   align-items: flex-end;
   max-width: 1600px;
   margin: auto;
-}
-/* The vault has no cart, so the shop header says how a pair is actually claimed before
-   the grid starts. Aligned to .section so it sits over the same column as the cards. */
-.shop-note {
-  max-width: 1600px;
-  margin: 0 auto;
-  padding: 0 clamp(18px, 4vw, 56px);
-  font-size: 13px;
-  line-height: 1.7;
-  color: var(--muted);
 }
 .shop-top h1, .shop-top h2, .about h1, .about h2 {
   font-size: clamp(42px, 6vw, 84px);
@@ -1620,11 +1604,20 @@ html.announce-dismissed .announce { display: none; }
   }
   .filters .filter:first-child { display: none; } /* search already sits above the grid on mobile */
   .filters .clear-filters-btn { grid-column: 1 / -1; margin: 14px 0 0; }
-  .filter-toggle { display: inline-flex; flex: 1; }
-  .shop-actions { flex-wrap: wrap; }
-  .shop-actions input { max-width: none; flex: 1 1 100%; }
-  .shop-actions select { flex: 1; min-width: 0; }
-  .shop-actions #sizeFilter { flex: 1; }
+  .shop-top { flex-wrap: wrap; gap: 10px; padding-block: 24px 4px; }
+  .filter-toggle { display: inline-flex; grid-area: filters; padding-inline: 6px; }
+  /* Reserve a full row for the two native pickers, including the sizing run. */
+  .shop-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 145px;
+    grid-template-areas: "search filters" "size sort";
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .shop-actions input { grid-area: search; min-width: 0; max-width: none; padding-inline: 10px; }
+  .shop-actions select { min-width: 0; padding-inline: 8px; min-height: 46px; }
+  .shop-actions #sizeFilter { grid-area: size; }
+  .shop-actions #sort { grid-area: sort; }
   /* The sidebar's search field is hidden below this breakpoint (see the
      .filters .filter:first-child rule), so this one has to turn on here —
      otherwise mobile has no search box anywhere on the page. */
@@ -1637,17 +1630,12 @@ html.announce-dismissed .announce { display: none; }
 @media (max-width: 480px) {
   /* The smallest phones used to drop to one card across, which turned 102 items
      into a very long scroll. Two across at 390px is still readable — a card is
-     about 170px wide, the photo stays square, the name stays two lines — so the
+     about 170px wide, the photo stays square, the name can wrap — so the
      grid stays two-up here, with tighter gaps and padding to keep it compact.
      This deliberately reverses the earlier 1-up rule (see test-mobile H2). */
   .products { grid-template-columns: repeat(2, 1fr); gap: 10px; }
   .p-info { padding: 10px; }
   .p-info .name { font-size: 13px; }
-  /* The sort menu shared a row with the size filter and the filter toggle, so at
-     390px "Sort: Featured" clipped to "Sort: Fe,". The sort label is now just
-     "Featured" (the select's aria-label still says "Sort products"), and the sort
-     control takes a double share of the row, so the full word fits. */
-  .shop-actions #sort { flex: 2 1 0; }
   .hero h1, .hero h2 { font-size: 38px; }
   .foot-grid { grid-template-columns: 1fr; }
   .foot-grid > div:first-child { grid-column: span 1; }
@@ -1799,7 +1787,31 @@ footer .logo i { color: #b5b2ac; }
 }
 @media (max-width: 480px) {
   .foot-grid { grid-template-columns: 1fr; }
-  .order-cta { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .filters.open { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 379px) {
+  .nav { padding-inline: 10px; }
+  .nav .logo { font-size: 19px; }
+  .nav .actions { gap: 4px; }
+  .shop-actions { grid-template-areas: "search search" "size size" "filters sort"; }
+}
+@media (max-width: 820px) {
+  /* Keep the actual links in view so size changes update the same SMS and QR.
+     Reserve space only on orderable listings, below the last footer link. */
+  .order-cta {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 25;
+    grid-template-columns: 1fr auto;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    background: var(--paper);
+    border-top: 1px solid var(--line);
+  }
+  .order-cta .btn { min-height: 46px; padding: 10px 12px; }
+  main:has(#view-product.active .order-cta) ~ .footer { margin-bottom: calc(80px + env(safe-area-inset-bottom)); }
+  html:has(#view-product.active .order-cta) { scroll-padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
 }
 
 /* Honour a reduced-motion preference: the router scrolls and the modals slide. */

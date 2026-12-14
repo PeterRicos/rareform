@@ -72,6 +72,10 @@ async function sweepInPage() {
   const text = (el) => (el ? String(el.textContent || '').replace(/\s+/g, ' ').trim() : '');
   const cards = () => all('#shopProducts .product');
   const cardBrand = (c) => text(c.querySelector('.brand')).toLowerCase();
+  // Collaboration tiles also match the name (e.g. Travis Scott on a Jordan).
+  // Check every rendered card independently, just as test-brand-tiles G7 expects.
+  const allMatch = (brand) => cards().every((card) =>
+    cardBrand(card) === brand || text(card.querySelector('.name')).toLowerCase().includes(brand));
   const title = () => text(one('#shopTitle'));
   const total = () => text(one('#productTotal'));
   const emptyCopy = () => text(one('#shopProducts .empty-state'));
@@ -176,7 +180,7 @@ async function sweepInPage() {
       // Non-zero is not enough: the grid has to be *this* brand, otherwise a stale filter
       // that happens to match something else would pass this check.
       add('T:' + label + ' shows only ' + label,
-        n > 0 && brands === tile.brand.toLowerCase(),
+        n > 0 && allMatch(tile.brand.toLowerCase()),
         'brands in grid: ' + (brands || '(none)'));
     }
     if (tile.soon) {
@@ -226,7 +230,7 @@ async function sweepInPage() {
         'cards=' + n + ' title=' + JSON.stringify(title()) + (tile.soon ? ' (no stock yet)' : ''));
       if (!tile.soon && !tile.all) {
         add('C:' + cat + ' -> ' + label + ' carries only ' + label,
-          n > 0 && brands === tile.brand.toLowerCase(),
+          n > 0 && allMatch(tile.brand.toLowerCase()),
           'brands in grid: ' + (brands || '(none)'));
       }
       const select = brandValue().toLowerCase();

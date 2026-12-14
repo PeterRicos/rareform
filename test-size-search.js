@@ -330,6 +330,12 @@ const cardIds = (html) => {
     sizeLabels.length > 0 && new Set(sizeLabels).size === sizeLabels.length,
     JSON.stringify(sizeLabels.filter((l, i) => sizeLabels.indexOf(l) !== i)));
 
+  // Changing categories must also rebuild the native picker, including on the way back.
+  const sneakers = ev(H, "shopCategoryFilter = 'sneakers'; renderShop(); document.getElementById('sizeFilter').innerHTML");
+  ok('H5  sneakers exclude clothing and hat sizes', groupOf(sneakers, 'Men') && !/Headwear|Apparel/.test(sneakers));
+  ev(H, "shopCategoryFilter = ''; renderShop();");
+  ok('H6  returning to the vault restores every run', ev(H, "document.getElementById('sizeFilter').innerHTML") === sizeHtml);
+
   // ---- I. picking a dropdown size filters by run as well as size --------------
   // Grouping the dropdown was only half of it: the option value was still the
   // bare size, so Headwear's 7 pulled in the men's shoe held in 7 too. The value

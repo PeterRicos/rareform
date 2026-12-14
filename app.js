@@ -173,7 +173,7 @@ function urlKey() {
 
     function defaultOrderMessage() {
       const summary = orderSummary();
-      return summary ? 'Hi Random Stock, is the ' + summary + ' still available?' : '';
+      return summary ? 'Hi! Price and availability for ' + summary + '?' : '';
     }
 
     // The size chips report what we hold; these links carry the pair and the chosen
@@ -434,22 +434,16 @@ function urlKey() {
         String(product.name || '').toLowerCase().indexOf(b) >= 0;
     }
 
-    function renderFilterUI() {
-      const inStock = uniqSorted(products.map(p => (p.brand || '').trim()));
-      CATALOG_BRANDS = inStock;
-      const conditions = uniqSorted(products.map(p => (p.condition || '').trim()));
-
-      // The tile grid is the shop's roadmap, not a mirror of current stock, so it
-      // always shows every brand on the list above. Anything a product actually
-      // carries gets appended, which means a new brand never silently goes missing.
-      const tiles = BRAND_TILES.slice();
-      // Case-insensitive on purpose: the roadmap list spells it "SUPREME" while the
-      // catalog spells it "Supreme", so a case-sensitive check listed the brand twice.
-      uniqSorted(inStock).forEach(b => { if (!tiles.some(t => t.toLowerCase() === b.toLowerCase())) tiles.push(b); });
-      TILE_BRANDS = tiles;
-
-      $('brandFilter').innerHTML = '<option value="">All Brands</option>' +
-        tiles.map(b => `<option value="${esc(b)}">${esc(b)}</option>`).join('');
+    // Rebuild only on category changes. Keep a compatible selection when switching
+    // categories, and populate before restoring a deep link or browser history.
+    let sizeCategoryShown;
+    function renderSizeOptions() {
+      if (sizeCategoryShown === shopCategoryFilter) return;
+      sizeCategoryShown = shopCategoryFilter;
+      const select = $('sizeFilter');
+      const previous = select.value;
+      const stock = shopCategoryFilter
+        ? products.filter(p => productCategory(p) === shopCategoryFilter) : products;
 
       // Group sizes by the run they belong to, so "2Y" is not offered as if it were
       // a men's size next to "US 10", a "S" isn't passed off as a men's shoe, and a
@@ -462,7 +456,7 @@ function urlKey() {
       // filters by run as well as size — a bare value could never say which 7
       // the shopper meant.
       const sizeGroups = { Men: [], Women: [], Youth: [], Apparel: [], Headwear: [] };
-      products.forEach(p => (p.sizes || []).forEach(s => {
+      stock.forEach(p => (p.sizes || []).forEach(s => {
         const g = sizeCategory(s, p.sizeGroup);
         if (sizeGroups[g] && sizeGroups[g].indexOf(s) === -1) sizeGroups[g].push(s);
       }));
@@ -481,6 +475,30 @@ function urlKey() {
           '<optgroup label="' + esc(g) + ' (' + sizeGroups[g].length + ')">' +
           sizeGroups[g].map(s => `<option value="${esc(g)}|${esc(s)}">${esc(sizeDisplay(s, g))} (${esc(g)})</option>`).join('') +
           '</optgroup>').join('');
+
+      select.value = previous || '';
+      if (select.selectedIndex === -1) select.value = '';
+      select.hidden = !sizeGroupOrder.some(g => sizeGroups[g].length);
+    }
+
+    function renderFilterUI() {
+      const inStock = uniqSorted(products.map(p => (p.brand || '').trim()));
+      CATALOG_BRANDS = inStock;
+      const conditions = uniqSorted(products.map(p => (p.condition || '').trim()));
+
+      // The tile grid is the shop's roadmap, not a mirror of current stock, so it
+      // always shows every brand on the list above. Anything a product actually
+      // carries gets appended, which means a new brand never silently goes missing.
+      const tiles = BRAND_TILES.slice();
+      // Case-insensitive on purpose: the roadmap list spells it "SUPREME" while the
+      // catalog spells it "Supreme", so a case-sensitive check listed the brand twice.
+      uniqSorted(inStock).forEach(b => { if (!tiles.some(t => t.toLowerCase() === b.toLowerCase())) tiles.push(b); });
+      TILE_BRANDS = tiles;
+
+      $('brandFilter').innerHTML = '<option value="">All Brands</option>' +
+        tiles.map(b => `<option value="${esc(b)}">${esc(b)}</option>`).join('');
+
+      renderSizeOptions();
 
       // A dropdown whose only option is the filter's own default is noise, so the
       // CONDITION row hides itself until the catalog carries a second condition.
@@ -761,6 +779,7 @@ function urlKey() {
 
     // Render Shop with Active Filters & Sorter
     function renderShop() {
+      renderSizeOptions();
       shopRendered = true;
       if ($('categoryFilter') && $('categoryFilter').value !== (shopCategoryFilter || '')) {
         $('categoryFilter').value = shopCategoryFilter || '';
@@ -869,7 +888,7 @@ function urlKey() {
       const btn = $('filterToggle');
       if (!btn) return;
       const n = (shopCategoryFilter ? 1 : 0) + ['brandFilter', 'conditionFilter'].filter(id => $(id) && $(id).value).length;
-      btn.textContent = n ? 'More Filters (' + n + ')' : 'More Filters';
+      btn.textContent = n ? 'Filters (' + n + ')' : 'Filters';
     }
 
     function syncShopRouteState() {
@@ -1364,7 +1383,7 @@ function urlKey() {
           SKU: ${esc(current.sku)}<br>
           CONDITION: ${esc(current.condition)}<br>
           PACKAGING: ${esc(current.box || 'Original Box')}<br>
-          PRICE: ON REQUEST — CALL OR TEXT US
+          PRICE: ON REQUEST
         </div>
         ${current.details ? `<ul class="product-details">${current.details.map(d => `<li>${esc(d)}</li>`).join('')}</ul>` : ''}
         ${hasSizes ? `<div style="margin-top: 24px">
@@ -1385,10 +1404,9 @@ function urlKey() {
           ${filterMatched.length ? `<p class="size-match-note">This ${itemLabel} is held in the size your filter asked for: ${filterMatched.map(s => esc(sizeDisplay(s, current.sizeGroup))).join(' · ')}.</p>` : (sizeQuery && matchedSizes.length ? `<p class="size-match-note">This ${itemLabel} is held in the sizes your search asked for: ${matchedSizes.map(s => esc(sizeDisplay(s, current.sizeGroup))).join(' · ')}.</p>` : '')}
         </div>` : ''}
         ${isSold(current) ? `<p class="order-note">This ${itemLabel} has been claimed. Browse the vault for a similar ${itemLabel}.</p>` : `<div class="order-cta">
-          <a class="btn" id="orderCall" href="tel:${ORDER_PHONE}">Call about this item</a>
-          <a class="btn light" id="orderText" href="sms:${ORDER_PHONE}">Text to ask about this ${itemLabel}</a>
-        </div>
-        <p class="order-note">${hasSizes ? `Sizes listed are what we hold right now. Call or text the ${itemLabel} and your size and we will confirm the price, availability, condition and shipping.` : `Call or text about this ${itemLabel} and we will confirm the price, availability, condition and shipping.`}</p>`}
+          <a class="btn" id="orderText" href="sms:${ORDER_PHONE}">Text for price &amp; availability</a>
+          <a class="btn light" id="orderCall" href="tel:${ORDER_PHONE}">Call us</a>
+        </div>`}
         <div class="listing-qr" id="listingQr"></div>
         <div class="perks">
           <p>✓ <b>Authenticity promise:</b> Every item is inspected in hand before listing.</p>
@@ -1908,6 +1926,7 @@ function urlKey() {
         prevSize !== nextSize ||
         prevQ !== nextQ;
       shopCategoryFilter = nextCat;
+      renderSizeOptions();
       if ($('categoryFilter')) $('categoryFilter').value = nextCat;
       if ($('brandFilter')) $('brandFilter').value = nextBrand;
       if ($('sizeFilter')) $('sizeFilter').value = nextSize;

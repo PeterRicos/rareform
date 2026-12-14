@@ -53,7 +53,7 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="/styles.css?v=3cd97e11">
+  <link rel="stylesheet" href="/styles.css?v=dffb496d">
   <!-- Catalog structured data (schema.org). build-jsonld.js writes the block
        between these markers from products.js, so every listing a crawler can see
        here carries the same SKU, condition, image and availability the shop page
@@ -133,7 +133,7 @@
       <div class="hero-copy">
         <span class="eyebrow">The friends &amp; family vault / since 2021</span>
         <h2>THE PAIRS YOU'VE BEEN LOOKING FOR.</h2>
-        <p>Sneakers sourced from collectors and checked in hand before listing. This is our friends &amp; family vault: no cart, no checkout. Call or text about a pair and we’ll confirm availability, price and shipping before you decide.</p>
+        <p>Sneakers sourced from collectors and checked in hand before listing.</p>
         <div class="btn-row hero-tiles">
           <button class="btn" data-act="shopCategory" data-arg="sneakers">SHOP SNEAKERS</button>
           <button class="btn" data-act="shopCategory" data-arg="clothing">SHOP CLOTHING &amp; ACCESSORIES</button>
@@ -179,13 +179,13 @@
       <div class="auth-inner auth-grid">
         <div>
           <span class="eyebrow">How it works</span>
-          <h2>NO CART. NO CHECKOUT. JUST MESSAGE US.</h2>
-          <p>Every pair here is checked before listing. Tell us which one you’re interested in and your size; we’ll confirm availability, F&amp;F pricing, condition and shipping with zero pressure before you decide.</p>
+          <h2>FOUND YOUR PAIR?</h2>
+          <p>Text us for friends &amp; family pricing. We’ll confirm availability, condition and shipping before you decide.</p>
         </div>
         <div class="steps">
-          <div class="step"><b>01</b><span>Browse the vault</span></div>
-          <div class="step"><b>02</b><span>Call or text us</span></div>
-          <div class="step"><b>03</b><span>We confirm details before you decide</span></div>
+          <div class="step"><b>01</b><span>Find your pair</span></div>
+          <div class="step"><b>02</b><span>Choose your size</span></div>
+          <div class="step"><b>03</b><span>Send the prefilled text</span></div>
         </div>
       </div>
     </section>
@@ -321,7 +321,6 @@
       </div>
       <span class="eyebrow" id="productTotal" aria-live="polite"></span>
     </div>
-    <p class="shop-note">No cart, no checkout — call or text about a pair and your size and we confirm availability, price, condition and shipping before you decide.</p>
     <section class="section" style="padding-top:15px">
       <div class="shop-layout">
         <!-- Desktop Filters Sidebar -->
@@ -353,9 +352,9 @@
         <!-- Shop Content Area -->
         <div>
           <div class="shop-actions">
-            <input id="mobileSearch" aria-label="Search the vault" placeholder="Search the vault, SKU, color or size..." data-input="handleSearchSync" data-arg="mobile">
+            <input id="mobileSearch" aria-label="Search the vault" placeholder="Search the vault" data-input="handleSearchSync" data-arg="mobile">
             <select id="sizeFilter" data-change="handleSizeChange" aria-label="Filter by size"></select>
-            <button class="filter-toggle" id="filterToggle" type="button" data-act="toggleFilters" aria-expanded="false" aria-controls="filtersPanel">More Filters</button>
+            <button class="filter-toggle" id="filterToggle" type="button" data-act="toggleFilters" aria-expanded="false" aria-controls="filtersPanel">Filters</button>
             <select id="sort" data-change="renderShop" aria-label="Sort products">
               <option value="featured">Featured</option>
               <option value="new">Newest First</option>
@@ -412,7 +411,6 @@
     <section class="about">
       <span class="eyebrow">The Random Stock Story</span>
       <h2>BUILT AROUND THE PAIR.</h2>
-      <p>This is a vault, not a cart. Every pair is checked, priced on request, and available by call or text — no checkout, no queue, and no payment before we confirm the details with you.</p>
       <p>Random Stock began with the belief that the right pair can mark a moment in time. We are collectors, wearers, and relentless students of the details—and we built the shop we always wanted to buy from: considered inventory, a price confirmed with you before anything is paid for, and a full refund if a pair does not meet our authenticity standard.</p>
       <div class="about-hero">
         <img src="/images/about.jpg" alt="Sneaker collection and community" width="1600" height="1068" loading="lazy" decoding="async">
@@ -429,7 +427,7 @@
     <div class="foot-grid">
       <div>
         <a class="logo" href="#home" data-act="go" data-arg="home" data-pd="1">RANDOM&nbsp;<i>STOCK</i></a>
-        <p class="foot-tag">Sourced from collectors and checked before listing. No cart here: call or text about a pair and we’ll confirm the details before you decide.</p>
+        <p class="foot-tag">The friends &amp; family vault since 2021.</p>
       </div>
       <div>
         <h2 class="foot-head">The Vault</h2>
@@ -563,7 +561,7 @@
   <!-- jsonld.js turns a listing into schema.org data. app.js reads it immediately
        (the first view is rendered on load), so it has to come before app.js. -->
   <script src="/jsonld.js?v=e1b09023" defer></script>
-  <script src="/app.js?v=c4950ec0" defer></script>
+  <script src="/app.js?v=288c58af" defer></script>
   <script src="/boot.js?v=b6d2be29" defer></script>
   
 

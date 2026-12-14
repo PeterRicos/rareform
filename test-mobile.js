@@ -202,7 +202,11 @@ ok('E2  the details column stops being pinned to the viewport',
   prop(BASE, '.details', 'position') === 'sticky' && prop(M820, '.details', 'position') === 'static',
   'base=' + prop(BASE, '.details', 'position') + ' phone=' + prop(M820, '.details', 'position'));
 ok('E3  the gallery tightens up', PX(prop(M820, '.gallery', 'gap')) <= 8, prop(M820, '.gallery', 'gap'));
-ok('E4  the two order buttons stack on the smallest phones', prop(M480, '.order-cta', 'grid-template-columns') === '1fr');
+// A single fixed row leaves room for the product even on small phones.
+ok('E4  text leads the pinned order bar with call alongside',
+  prop(M820, '.order-cta', 'position') === 'fixed' &&
+  prop(M820, '.order-cta', 'grid-template-columns') === '1fr auto' &&
+  /class="btn" id="orderText"[^<]+<\/a>\s*<a class="btn light" id="orderCall"/.test(app));
 
 // ---- F. the hero must not be sized against a mobile URL bar -----------------
 ok('F1  the hero stops using 100vh on a phone',
@@ -238,15 +242,12 @@ ok('H2  and 2-up on the smallest ones, compact', prop(M480, '.products', 'grid-t
   && prop(M480, '.products', 'gap') === '10px'
   && prop(M480, '.p-info', 'padding') === '10px',
   prop(M480, '.products', 'grid-template-columns') + ' gap=' + prop(M480, '.products', 'gap'));
-// The sort menu shared a row with the size filter and the filter toggle, so at
-// 390px "Sort: Featured" clipped to "Sort: Fe,". The option text is now just
-// "Featured" — the select's aria-label still says "Sort products" — and the
-// sort control takes a double share of the row at the smallest widths.
-ok('H2b sort option text is short, and the sort control takes a double share',
+// Both picker labels need room, including the selected half size and run.
+ok('H2b size and sort get a dedicated row on mobile',
   /<option value="featured">Featured<\/option>/.test(html)
     && /<option value="new">Newest First<\/option>/.test(html)
-    && prop(M480, '.shop-actions #sort', 'flex') === '2 1 0',
-  prop(M480, '.shop-actions #sort', 'flex'));
+    && prop(M820, '.shop-actions', 'grid-template-areas').includes('"size sort"')
+    && prop(M820, '.shop-actions #sort', 'grid-area') === 'sort');
 // A closed drawer or search modal is not hidden by being parked off-screen:
 // a transform leaves it in the tab order and in the accessibility tree. Both
 // panels therefore hide with visibility (delayed to the end of the slide-out,
